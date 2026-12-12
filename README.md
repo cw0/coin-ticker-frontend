@@ -50,3 +50,4 @@ export default tseslint.config({
 ```
 
 Deployed to the Pi cluster by Flux image automation.
+Flux checks new images every five minutes.
