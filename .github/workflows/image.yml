@@ -31,6 +31,7 @@ jobs:
           tags: |
             type=sha,format=long
             type=raw,value=latest
+            type=raw,value=ci-${{ github.run_number }}
 
       - uses: docker/build-push-action@v6
         with:
