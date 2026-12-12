@@ -1,53 +1,30 @@
-# React + TypeScript + Vite
+# coin-ticker-frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + TypeScript single-page app built with Vite. It's the frontend for the coin ticker chart, and it's deployed to the Pi cluster in `kubernetes-pi`.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
-
-- Configure the top-level `parserOptions` property like this:
-
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+```bash
+npm install
+npm run dev
 ```
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
+## Build
 
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
-
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
+```bash
+npm run build
 ```
 
-Deployed to the Pi cluster by Flux image automation.
-Flux checks new images every five minutes.
+The build writes static files to `dist/`.
+
+## Container image
+
+The `Dockerfile` builds the app on `node:24-alpine`, then serves `dist/` with `nginxinc/nginx-unprivileged` on port 8080.
+
+`nginx.conf` sends any path that isn't a file to `index.html`. Single-page apps need this, so routes like `/some/route` load the app instead of returning 404.
+
+## Deployment
+
+Each push to `main` runs `.github/workflows/image.yml`, which builds an image for amd64 and arm64 and pushes it to `ghcr.io/cw0/coin-ticker-frontend`. Tags are `sha-<commit>`, `latest`, and `ci-<run number>`.
+
+Flux in `kubernetes-pi` watches for new `ci-N` tags and rolls out the newest one to the `frontend` namespace. The deploy is automatic, with a check about every five minutes. See the App delivery section of the `kubernetes-pi` README.
